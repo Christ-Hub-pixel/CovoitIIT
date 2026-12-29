@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Mon espace - CovoitIIT{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-person-badge-fill text-danger me-2"></i>Mon espace
+        </h1>
+        <p class="text-muted mb-0">Retrouvez les trajets que vous avez publiés et vos réservations.</p>
+    </div>
+    <a href="{% url 'trajets:nouveau' %}" class="btn btn-iit">
+        <i class="bi bi-plus-circle me-1"></i>Proposer un trajet
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="surface-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">
+                    <i class="bi bi-car-front-fill text-danger me-2"></i>Mes trajets publiés
+                </h2>
+                <span class="badge bg-secondary-subtle text-secondary rounded-pill">{{ mes_trajets|length }}</span>
+            </div>
+
+            {% for trajet in mes_trajets %}
+                <div class="border rounded-3 p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <a href="{% url 'trajets:detail' trajet.pk %}" class="fw-bold text-decoration-none text-dark">
+                            {{ trajet.depart }} → {{ trajet.arrivee }}
+                        </a>
+                        {% if trajet.complet %}
+                            <span class="badge bg-danger rounded-pill">Complet</span>
+                        {% else %}
+                            <span class="badge bg-success-subtle text-success rounded-pill">
+                                {{ trajet.places_restantes }}/{{ trajet.places }} libre(s)
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="small text-muted mb-2">
+                        <i class="bi bi-calendar3 me-1"></i>{{ trajet.date_depart|date:"d/m/Y à H:i" }}
+                        · <strong>{{ trajet.prix }} FCFA</strong>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'trajets:detail' trajet.pk %}" class="btn btn-sm btn-outline-secondary">Détail</a>
+                        <a href="{% url 'trajets:modifier' trajet.pk %}" class="btn btn-sm btn-outline-iit">
+                            <i class="bi bi-pencil me-1"></i>Modifier
+                        </a>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted mb-0">Vous n'avez encore publié aucun trajet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="surface-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">
+                    <i class="bi bi-ticket-perforated-fill text-danger me-2"></i>Mes réservations
+                </h2>
+                <span class="badge bg-secondary-subtle text-secondary rounded-pill">{{ mes_reservations|length }}</span>
+            </div>
+
+            {% for res in mes_reservations %}
+                <div class="border rounded-3 p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <a href="{% url 'trajets:detail' res.trajet.pk %}" class="fw-bold text-decoration-none text-dark">
+                            {{ res.trajet.depart }} → {{ res.trajet.arrivee }}
+                        </a>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill">
+                            {{ res.places }} place(s)
+                        </span>
+                    </div>
+                    <div class="small text-muted mb-2">
+                        Conducteur : <strong>{{ res.trajet.conducteur }}</strong>
+                        · {{ res.trajet.date_depart|date:"d/m/Y à H:i" }}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'trajets:detail' res.trajet.pk %}" class="btn btn-sm btn-outline-secondary">Voir le trajet</a>
+                        <a href="{% url 'trajets:annuler_reservation' res.pk %}" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-x-circle me-1"></i>Annuler ma réservation
+                        </a>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted mb-0">Vous n'avez encore effectué aucune réservation.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

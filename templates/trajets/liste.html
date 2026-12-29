@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Trajets à venir - CovoitIIT{% endblock %}
+
+{% block hero %}
+<section class="hero-iit">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+            <div>
+                <span class="badge badge-bde rounded-pill px-3 py-2 mb-2">
+                    <i class="bi bi-geo-alt-fill me-1"></i>BDE - Institut Ivoirien de Technologie · Abidjan
+                </span>
+                <h1 class="display-6 fw-bold mb-2">Partagez vos trajets entre communes d'Abidjan</h1>
+                <p class="mb-0 text-white-50">
+                    Trouvez un conducteur étudiant ou proposez vos places libres simplement et à petit prix.
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'trajets:nouveau' %}" class="btn btn-iit btn-lg shadow-sm">
+                    <i class="bi bi-plus-circle me-2"></i>Proposer un trajet
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="search-card p-4 mb-4">
+    <form method="get" action="{% url 'trajets:liste' %}" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label for="{{ form.depart.id_for_label }}" class="form-label fw-semibold small text-muted">
+                <i class="bi bi-record-circle text-danger me-1"></i>{{ form.depart.label }}
+            </label>
+            {{ form.depart }}
+        </div>
+        <div class="col-md-3">
+            <label for="{{ form.arrivee.id_for_label }}" class="form-label fw-semibold small text-muted">
+                <i class="bi bi-geo-alt-fill text-primary me-1"></i>{{ form.arrivee.label }}
+            </label>
+            {{ form.arrivee }}
+        </div>
+        <div class="col-md-2">
+            <label for="{{ form.date.id_for_label }}" class="form-label fw-semibold small text-muted">
+                <i class="bi bi-calendar-event me-1"></i>{{ form.date.label }}
+            </label>
+            {{ form.date }}
+        </div>
+        <div class="col-md-2">
+            <label for="{{ form.prix_max.id_for_label }}" class="form-label fw-semibold small text-muted">
+                <i class="bi bi-cash-coin me-1"></i>{{ form.prix_max.label }}
+            </label>
+            {{ form.prix_max }}
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-iit flex-grow-1">
+                <i class="bi bi-search me-1"></i>Rechercher
+            </button>
+            {% if recherche_active %}
+                <a href="{% url 'trajets:liste' %}" class="btn btn-outline-secondary" title="Réinitialiser les filtres">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 fw-bold mb-0">
+        {% if recherche_active %}
+            Résultats de recherche
+        {% else %}
+            Trajets à venir
+        {% endif %}
+        <span class="badge bg-secondary-subtle text-secondary rounded-pill ms-2">{{ trajets|length }}</span>
+    </h2>
+</div>
+
+<div class="row g-4">
+    {% for trajet in trajets %}
+        <div class="col-md-6 col-lg-4">
+            <div class="trajet-card p-4 d-flex flex-column justify-content-between {% if trajet.complet %}is-complet{% endif %}">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                        <span class="badge bg-light text-dark border fw-medium">
+                            <i class="bi bi-calendar3 me-1 text-danger"></i>{{ trajet.date_depart|date:"d/m/Y à H:i" }}
+                        </span>
+                        {% if trajet.complet %}
+                            <span class="badge bg-danger rounded-pill px-3 py-2">Complet</span>
+                        {% else %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">
+                                {{ trajet.places_restantes }} / {{ trajet.places }} place(s)
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="h5 fw-bold mb-2">
+                        {{ trajet.depart.nom }}
+                        <span class="route-arrow mx-1">→</span>
+                        {{ trajet.arrivee.nom }}
+                    </h3>
+
+                    <p class="text-muted small mb-3">
+                        <i class="bi bi-person-circle me-1"></i>Conducteur : <strong>{{ trajet.conducteur }}</strong>
+                    </p>
+
+                    {% if trajet.commentaire %}
+                        <p class="small text-secondary mb-3 text-truncate" title="{{ trajet.commentaire }}">
+                            <i class="bi bi-chat-left-text me-1"></i>{{ trajet.commentaire }}
+                        </p>
+                    {% endif %}
+                </div>
+
+                <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="price-tag">{{ trajet.prix }}</span>
+                        <span class="price-unit">FCFA / place</span>
+                    </div>
+                    <a href="{% url 'trajets:detail' trajet.pk %}" class="btn btn-sm {% if trajet.complet %}btn-outline-secondary{% else %}btn-outline-iit{% endif %}">
+                        Voir le détail <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="surface-card p-5 text-center">
+                <i class="bi bi-car-front display-4 text-muted mb-3 d-block"></i>
+                <h3 class="h5 fw-bold mb-2">Aucun trajet disponible</h3>
+                <p class="text-muted mb-3">
+                    {% if recherche_active %}
+                        Aucun trajet ne correspond à vos critères de recherche.
+                    {% else %}
+                        Aucun trajet à venir n'a encore été publié.
+                    {% endif %}
+                </p>
+                {% if recherche_active %}
+                    <a href="{% url 'trajets:liste' %}" class="btn btn-outline-secondary me-2">Voir tous les trajets</a>
+                {% endif %}
+                <a href="{% url 'trajets:nouveau' %}" class="btn btn-iit">Proposer un trajet</a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

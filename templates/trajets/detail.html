@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}{{ trajet.depart }} → {{ trajet.arrivee }} - CovoitIIT{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'trajets:liste' %}" class="text-decoration-none text-muted small">
+        <i class="bi bi-arrow-left me-1"></i>Retour à la liste des trajets
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="surface-card p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <span class="badge bg-light text-dark border mb-2">
+                        <i class="bi bi-calendar-event text-danger me-1"></i>{{ trajet.date_depart|date:"l d F Y à H:i" }}
+                    </span>
+                    <h1 class="h3 fw-bold mb-0">
+                        {{ trajet.depart.nom }}
+                        <span class="route-arrow mx-1">→</span>
+                        {{ trajet.arrivee.nom }}
+                    </h1>
+                </div>
+                <div class="text-end">
+                    {% if trajet.complet %}
+                        <span class="badge bg-danger fs-6 rounded-pill px-3 py-2">Complet</span>
+                    {% else %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle fs-6 rounded-pill px-3 py-2">
+                            {{ trajet.places_restantes }} sur {{ trajet.places }} place(s) restante(s)
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row g-3 py-3 border-top border-bottom my-3">
+                <div class="col-sm-6">
+                    <div class="small text-muted">Conducteur</div>
+                    <div class="fw-semibold">
+                        <i class="bi bi-person-fill text-secondary me-1"></i>{{ trajet.conducteur }}
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="small text-muted">Téléphone</div>
+                    <div class="fw-semibold">
+                        <i class="bi bi-telephone-fill text-secondary me-1"></i>{{ trajet.telephone }}
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="small text-muted">Prix par place</div>
+                    <div class="fw-bold fs-5 text-dark">{{ trajet.prix }} FCFA</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="small text-muted">Occupation</div>
+                    <div class="fw-semibold">
+                        {{ trajet.places_reservees }} réservée(s) / {{ trajet.places }} au total
+                    </div>
+                </div>
+            </div>
+
+            {% if trajet.commentaire %}
+                <div class="mb-3">
+                    <div class="small text-muted mb-1">Commentaire du conducteur</div>
+                    <p class="mb-0 bg-light p-3 rounded-3 border">{{ trajet.commentaire|linebreaksbr }}</p>
+                </div>
+            {% endif %}
+
+            {% if peut_modifier %}
+                <div class="pt-2">
+                    <a href="{% url 'trajets:modifier' trajet.pk %}" class="btn btn-outline-iit">
+                        <i class="bi bi-pencil-square me-1"></i>Modifier ce trajet
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="surface-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">
+                    <i class="bi bi-people-fill text-danger me-2"></i>Passagers inscrits
+                </h2>
+                <span class="badge bg-secondary-subtle text-secondary rounded-pill">{{ reservations|length }} réservation(s)</span>
+            </div>
+
+            {% if reservations %}
+                <div class="list-group list-group-flush">
+                    {% for res in reservations %}
+                        <div class="list-group-item px-0 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <div class="fw-semibold">{{ res.passager }}</div>
+                                <div class="small text-muted">
+                                    <i class="bi bi-telephone me-1"></i>{{ res.telephone }}
+                                    · <i class="bi bi-clock ms-1 me-1"></i>{{ res.cree_le|date:"d/m/Y H:i" }}
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
+                                    {{ res.places }} place(s)
+                                </span>
+                                {% if user.is_authenticated %}
+                                    {% if res.utilisateur_id == user.id or res.utilisateur_id == None or user.is_staff %}
+                                        <a href="{% url 'trajets:annuler_reservation' res.pk %}" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-x-circle me-1"></i>Annuler ma réservation
+                                        </a>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">Aucun passager n'a encore réservé sur ce trajet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="surface-card p-4">
+            <h2 class="h5 fw-bold mb-3">
+                <i class="bi bi-ticket-perforated-fill text-danger me-2"></i>Réserver une place
+            </h2>
+
+            {% if trajet.complet %}
+                <div class="alert alert-danger mb-0 d-flex align-items-start gap-2">
+                    <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+                    <div>
+                        <strong>Complet</strong><br>
+                        Toutes les places de ce trajet ont déjà été réservées.
+                    </div>
+                </div>
+            {% elif not user.is_authenticated %}
+                <div class="bg-light border rounded-3 p-4 text-center">
+                    <i class="bi bi-lock-fill fs-2 text-secondary mb-2 d-block"></i>
+                    <p class="mb-3">Connectez-vous pour réserver une ou plusieurs places sur ce trajet.</p>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-iit">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Connexion
+                        </a>
+                        <a href="{% url 'inscription' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-person-plus me-1"></i>Inscription
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <form method="post" action="{% url 'trajets:detail' trajet.pk %}" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.passager.id_for_label }}" class="form-label fw-semibold">{{ form.passager.label }}</label>
+                        {{ form.passager }}
+                        {% if form.passager.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.passager.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.telephone.id_for_label }}" class="form-label fw-semibold">{{ form.telephone.label }}</label>
+                        {{ form.telephone }}
+                        <div class="form-text">10 chiffres sans espace (01, 05, 07, 21, 25 ou 27).</div>
+                        {% if form.telephone.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.telephone.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.places.id_for_label }}" class="form-label fw-semibold">{{ form.places.label }}</label>
+                        {{ form.places }}
+                        <div class="form-text">Places restantes : <strong>{{ trajet.places_restantes }}</strong></div>
+                        {% if form.places.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.places.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-iit w-100 py-2">
+                        <i class="bi bi-check2-circle me-1"></i>Confirmer la réservation
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

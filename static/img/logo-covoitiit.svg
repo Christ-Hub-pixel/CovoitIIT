@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="CovoitIIT">
+  <rect width="48" height="48" rx="12" fill="#E33B1D"/>
+  <path d="M11 28.5c0-2.2 1.8-4 4-4h18c2.2 0 4 1.8 4 4v4.5a2 2 0 0 1-2 2h-1.5a3.5 3.5 0 0 1-7 0h-5a3.5 3.5 0 0 1-7 0H13a2 2 0 0 1-2-2v-4.5z" fill="#ffffff"/>
+  <path d="M15.5 24.5l2.8-6.2A3 3 0 0 1 21 16.5h6a3 3 0 0 1 2.7 1.8l2.8 6.2h-17z" fill="#FFE4DE"/>
+  <circle cx="18" cy="35" r="2.2" fill="#16213E"/>
+  <circle cx="30" cy="35" r="2.2" fill="#16213E"/>
+  <circle cx="16" cy="12" r="2.2" fill="#ffffff" opacity="0.9"/>
+  <circle cx="32" cy="12" r="2.2" fill="#ffffff" opacity="0.9"/>
+  <path d="M18.5 12h11" stroke="#ffffff" stroke-width="2" stroke-dasharray="2.5 2.5" stroke-linecap="round"/>
+</svg>
